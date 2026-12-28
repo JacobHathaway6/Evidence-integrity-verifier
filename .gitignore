@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+evidence.db
+evidence_store/*
+!evidence_store/.gitkeep
+.DS_Store
+.vscode/
+.idea/
