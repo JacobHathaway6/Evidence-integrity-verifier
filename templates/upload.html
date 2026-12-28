@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Upload evidence{% endblock %}
+
+{% block content %}
+<h1>Upload evidence</h1>
+
+<section class="panel narrow">
+    <p>The file is stored under a new evidence ID and its MD5 and SHA-256 hashes are recorded. It is never opened or executed.</p>
+    <form id="upload-form" method="post" enctype="multipart/form-data" data-max-megabytes="{{ max_upload_megabytes }}">
+        <label for="evidence-file">Evidence file (maximum {{ max_upload_megabytes }} MB)</label>
+        <input type="file" id="evidence-file" name="evidence_file" required>
+        <p id="size-warning" class="size-warning" hidden>This file is larger than the {{ max_upload_megabytes }} MB limit.</p>
+        <button type="submit">Record evidence</button>
+    </form>
+</section>
+
+<script src="{{ url_for('static', filename='upload.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Evidence dashboard</h1>
+
+<section class="cards">
+    <div class="card">
+        <span class="label">Evidence items</span>
+        <strong>{{ statistics.total_items }}</strong>
+    </div>
+    <div class="card">
+        <span class="label">Total size</span>
+        <strong>{{ statistics.total_size | file_size }}</strong>
+    </div>
+    <div class="card">
+        <span class="label">Integrity checks run</span>
+        <strong>{{ statistics.total_checks }}</strong>
+    </div>
+    <div class="card {% if statistics.needs_attention %}card-alert{% endif %}">
+        <span class="label">Items needing attention</span>
+        <strong>{{ statistics.needs_attention }}</strong>
+    </div>
+</section>
+
+<form class="search" method="get" action="{{ url_for('dashboard') }}">
+    <input type="search" name="search" value="{{ search_term }}" placeholder="Search by filename or evidence ID" aria-label="Search by filename or evidence ID">
+    <button type="submit">Search</button>
+    {% if search_term %}
+        <a href="{{ url_for('dashboard') }}">Clear</a>
+    {% endif %}
+</form>
+
+<section class="panel table-wrapper">
+    {% if evidence_items %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Evidence ID</th>
+                    <th>Filename</th>
+                    <th>Size</th>
+                    <th>Uploaded</th>
+                    <th>SHA-256</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in evidence_items %}
+                    <tr>
+                        <td class="nowrap"><a href="{{ url_for('evidence_record', evidence_id=item.evidence_id) }}">{{ item.evidence_id }}</a></td>
+                        <td class="filename">{{ item.original_filename }}</td>
+                        <td class="nowrap">{{ item.file_size | file_size }}</td>
+                        <td>{{ item.uploaded_at }}</td>
+                        <td class="hash">{{ item.sha256 }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% elif search_term %}
+        <p class="empty">No evidence matches "{{ search_term }}".</p>
+    {% else %}
+        <p class="empty">No evidence recorded yet. <a href="{{ url_for('upload') }}">Upload the first item</a>.</p>
+    {% endif %}
+</section>
+{% endblock %}

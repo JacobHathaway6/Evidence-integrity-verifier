@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}{{ evidence.evidence_id }}{% endblock %}
+
+{% block content %}
+<div class="record-heading">
+    <div>
+        <span class="label">Evidence record</span>
+        <h1>{{ evidence.evidence_id }}</h1>
+    </div>
+    <form method="post" action="{{ url_for('verify', evidence_id=evidence.evidence_id) }}">
+        <button type="submit">Verify integrity</button>
+    </form>
+</div>
+
+{% if latest_check %}
+    <section class="result result-{{ latest_check.result | lower }}" role="status">
+        <h2>{{ latest_check.result }}</h2>
+        {% if latest_check.result == "VERIFIED" %}
+            <p>The hashes match. The stored file is identical to the file that was recorded.</p>
+        {% elif latest_check.result == "WARNING" %}
+            <p>The hashes do not match. The stored file has changed since it was recorded.</p>
+        {% else %}
+            <p>The evidence file cannot be found or read.</p>
+        {% endif %}
+        <dl>
+            <dt>Checked</dt>
+            <dd>{{ latest_check.logged_at }}</dd>
+            <dt>Original SHA-256</dt>
+            <dd class="hash">{{ evidence.sha256 }}</dd>
+            <dt>Calculated SHA-256</dt>
+            <dd class="hash">{{ latest_check.observed_sha256 or "Not available" }}</dd>
+        </dl>
+    </section>
+{% else %}
+    <section class="result">
+        <h2>NOT YET VERIFIED</h2>
+        <p>No integrity check has been run on this item.</p>
+    </section>
+{% endif %}
+
+<section class="panel">
+    <h2>File details</h2>
+    <dl>
+        <dt>Original filename</dt>
+        <dd class="filename">{{ evidence.original_filename }}</dd>
+        <dt>File extension</dt>
+        <dd>{{ evidence.file_extension or "None" }}</dd>
+        <dt>File size</dt>
+        <dd>{{ evidence.file_size | file_size }} ({{ evidence.file_size }} bytes)</dd>
+        <dt>Uploaded</dt>
+        <dd>{{ evidence.uploaded_at }}</dd>
+        <dt>Stored as</dt>
+        <dd class="filename">{{ evidence.stored_filename }}</dd>
+        <dt>MD5</dt>
+        <dd class="hash">{{ evidence.md5 }}</dd>
+        <dt>SHA-256</dt>
+        <dd class="hash">{{ evidence.sha256 }}</dd>
+    </dl>
+</section>
+
+<section class="panel table-wrapper">
+    <h2>Audit history</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Date and time</th>
+                <th>Action</th>
+                <th>Result</th>
+                <th>SHA-256 at the time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in history %}
+                <tr>
+                    <td>{{ entry.logged_at }}</td>
+                    <td>{{ entry.action | title }}</td>
+                    <td><span class="badge badge-{{ entry.result | lower }}">{{ entry.result }}</span></td>
+                    <td class="hash">{{ entry.observed_sha256 or "Not available" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
